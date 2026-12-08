@@ -15,19 +15,21 @@ import (
 var (
 	outputFormat string
 	showDetails  bool
+	serviceDir   bool
 )
 
 // listCmd represents the list command
 var listCmd = &cobra.Command{
 	Use:   "list",
 	Short: "List all available Ollama models",
-	Long: `This command lists all models available in the Ollama directory 
-(~/.ollama/models/manifests/{registry}/library/{model}/{version}).
+	Long: `This command lists all models available in the User Ollama directory
+(~/.ollama/models/manifests/{registry}/library/{model}/{version}) or the Service Ollama directory
+(/usr/share/ollama/.ollama/models/manifests/{registry}/library/{model}/{version}).
 
 It provides information about registries, models, versions, and optionally
 detailed information from the version JSON files.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		if err := listModels(outputFormat, showDetails); err != nil {
+		if err := listModels(outputFormat, showDetails, serviceDir); err != nil {
 			fmt.Fprintf(os.Stderr, "Error listing models: %v\n", err)
 			os.Exit(1)
 		}
@@ -38,11 +40,12 @@ func init() {
 	rootCmd.AddCommand(listCmd)
 	listCmd.Flags().StringVarP(&outputFormat, "output", "o", "text", "Output format (text, json)")
 	listCmd.Flags().BoolVarP(&showDetails, "details", "d", false, "Show detailed information from version files")
+	listCmd.Flags().BoolVar(&serviceDir, "service-dir", false, "Use Ollama's Service /usr/share/ollama directory")
 }
 
 // listModels enumerates and displays Ollama models
-func listModels(format string, details bool) error {
-	modelList, err := utils.EnumerateOllamaModels()
+func listModels(format string, details bool, sDir bool) error {
+	modelList, err := utils.EnumerateOllamaModels(sDir)
 	if err != nil {
 		return fmt.Errorf("failed to enumerate models: %w", err)
 	}

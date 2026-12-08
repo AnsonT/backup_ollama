@@ -41,17 +41,25 @@ type OllamaModelList struct {
 }
 
 // GetOllamaDirectory returns the path to the Ollama data directory
-func GetOllamaDirectory() string {
-	homeDir, err := os.UserHomeDir()
-	if err != nil {
-		return ""
+func GetOllamaDirectory(serviceDir bool) string {
+	if serviceDir {
+		_, err := os.Stat("/usr/share/ollama")
+		if err != nil {
+			return ""
+		}
+		return filepath.Join("/usr/share/ollama", ".ollama")
+	} else {
+		dir, err := os.UserHomeDir()
+		if err != nil {
+			return ""
+		}
+		return filepath.Join(dir, ".ollama")
 	}
-	return filepath.Join(homeDir, ".ollama")
 }
 
 // GetManifestsDirectory returns the path to the Ollama manifests directory
-func GetManifestsDirectory() string {
-	return filepath.Join(GetOllamaDirectory(), "models", "manifests")
+func GetManifestsDirectory(serviceDir bool) string {
+	return filepath.Join(GetOllamaDirectory(serviceDir), "models", "manifests")
 }
 
 // GetBackupDirectory returns the full path of the backup directory.
@@ -77,8 +85,9 @@ func sanitizeModelName(modelName string) string {
 // about all registries, models, and versions found.
 // The structure is expected to be:
 // ~/.ollama/models/manifests/{registry}/library/{model}/{version}
-func EnumerateOllamaModels() (*OllamaModelList, error) {
-	manifestsDir := GetManifestsDirectory()
+func EnumerateOllamaModels(serviceDir bool) (*OllamaModelList, error) {
+	manifestsDir := GetManifestsDirectory(serviceDir)
+
 	if _, err := os.Stat(manifestsDir); os.IsNotExist(err) {
 		return nil, fmt.Errorf("manifests directory does not exist: %s", manifestsDir)
 	}
@@ -88,7 +97,7 @@ func EnumerateOllamaModels() (*OllamaModelList, error) {
 	}
 
 	// Path to blobs directory
-	ollamaDir := GetOllamaDirectory()
+	ollamaDir := GetOllamaDirectory(serviceDir)
 	blobsDir := filepath.Join(ollamaDir, "models", "blobs")
 
 	// Step 1: List registry directories
