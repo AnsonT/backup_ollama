@@ -41,25 +41,26 @@ type OllamaModelList struct {
 }
 
 // GetOllamaDirectory returns the path to the Ollama data directory
-func GetOllamaDirectory(serviceDir bool) string {
-	if serviceDir {
-		_, err := os.Stat("/usr/share/ollama")
-		if err != nil {
-			return ""
-		}
-		return filepath.Join("/usr/share/ollama", ".ollama")
-	} else {
-		dir, err := os.UserHomeDir()
-		if err != nil {
-			return ""
-		}
-		return filepath.Join(dir, ".ollama")
+func GetOllamaDirectory(ollamaDir string) string {
+	_, err := os.Stat(ollamaDir)
+	if err != nil {
+		return ""
 	}
+	return ollamaDir
+}
+
+// GetUserOllamaDirectory returns the path to the User's Ollama data directory
+func GetUserOllamaDirectory() string {
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(homeDir, ".ollama")
 }
 
 // GetManifestsDirectory returns the path to the Ollama manifests directory
-func GetManifestsDirectory(serviceDir bool) string {
-	return filepath.Join(GetOllamaDirectory(serviceDir), "models", "manifests")
+func GetManifestsDirectory(ollamaDir string) string {
+	return filepath.Join(GetOllamaDirectory(ollamaDir), "models", "manifests")
 }
 
 // GetBackupDirectory returns the full path of the backup directory.
@@ -85,8 +86,8 @@ func sanitizeModelName(modelName string) string {
 // about all registries, models, and versions found.
 // The structure is expected to be:
 // ~/.ollama/models/manifests/{registry}/library/{model}/{version}
-func EnumerateOllamaModels(serviceDir bool) (*OllamaModelList, error) {
-	manifestsDir := GetManifestsDirectory(serviceDir)
+func EnumerateOllamaModels(ollamaPassedDir string) (*OllamaModelList, error) {
+	manifestsDir := GetManifestsDirectory(ollamaPassedDir)
 
 	if _, err := os.Stat(manifestsDir); os.IsNotExist(err) {
 		return nil, fmt.Errorf("manifests directory does not exist: %s", manifestsDir)
@@ -97,7 +98,7 @@ func EnumerateOllamaModels(serviceDir bool) (*OllamaModelList, error) {
 	}
 
 	// Path to blobs directory
-	ollamaDir := GetOllamaDirectory(serviceDir)
+	ollamaDir := GetOllamaDirectory(ollamaPassedDir)
 	blobsDir := filepath.Join(ollamaDir, "models", "blobs")
 
 	// Step 1: List registry directories

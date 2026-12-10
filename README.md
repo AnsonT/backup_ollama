@@ -20,7 +20,7 @@ backup_ollama list [flags]
 
 - `--output`, `-o` - Output format (text, json) [default: "text"]
 - `--details`, `-d` - Show detailed information from version files [default: false]
-- `--service-dir` - Use Ollama's service /usr/share/ollama directory [default: false]
+- `--ollama-dir` - Ollama directory to list data from [default: user's Ollama directory]
 
 ### Backup
 
@@ -40,8 +40,7 @@ backup_ollama backup [model name] [flags]
 
 - `--dir`, `-d` - Directory to save the backup [default: "./backup"]
 - `--zip`, `-z` - Create a zip file of the backup and delete the original directory [default: false]
-- `--from-service-dir` - Backup from Ollama's service /usr/share/ollama directory [default: false]
-
+- `--ollama-dir` - Ollama directory to backup data from [default: user's Ollama directory]
 ### Restore
 
 The `restore` command restores an Ollama model from a backup.
@@ -94,10 +93,10 @@ This will create a binary named `backup_ollama` that you can run directly.
    backup_ollama list --output json
    ```
 
-4. List models within the service directory:
+4. List models within a different ollama directory:
 
    ```bash
-   backup_ollama list --service-dir
+   backup_ollama list --ollama-dir /usr/share/ollama/.ollama
    ```
 
 ### Backing Up Models
@@ -126,10 +125,10 @@ This will create a binary named `backup_ollama` that you can run directly.
    backup_ollama backup llama2 --zip
    ```
 
-5. To backup a model from the service directory:
+5. To backup a model from a different ollama directory:
 
    ``` bash
-   backup_ollama backup llama2 --from-service-dir
+   backup_ollama backup llama2 --ollama-dir /usr/share/ollama/.ollama
    ```
 
 ### Restoring Models
