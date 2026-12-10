@@ -38,6 +38,7 @@ func init() {
 	rootCmd.AddCommand(backupCmd)
 	backupCmd.Flags().StringVarP(&backupDir, "dir", "d", "./backup", "Directory to save the backup")
 	backupCmd.Flags().BoolVarP(&createZip, "zip", "z", false, "Create a zip file of the backup and delete the original directory")
+	backupCmd.Flags().StringVar(&ollamaDir, "ollama-dir", utils.GetUserOllamaDirectory(), "Ollama directory to backup data from")
 }
 
 // validateModelName validates the model name string against the enumerated models.
@@ -54,7 +55,7 @@ func validateModelName(modelName string) (string, string, string, map[string]int
 	}
 
 	// Get all Ollama models
-	modelList, err := utils.EnumerateOllamaModels()
+	modelList, err := utils.EnumerateOllamaModels(ollamaDir)
 	if err != nil {
 		return "", "", "", nil, "", fmt.Errorf("failed to enumerate models: %w", err)
 	}
@@ -141,7 +142,7 @@ func backupModel(modelName, dir string) error {
 	}
 
 	// Get the Ollama directory for accessing the actual blobs
-	ollamaDir := utils.GetOllamaDirectory()
+	ollamaDir := utils.GetOllamaDirectory(ollamaDir)
 	ollamaBlobsDir := filepath.Join(ollamaDir, "models", "blobs")
 
 	// Extract and copy the blob files from the manifest

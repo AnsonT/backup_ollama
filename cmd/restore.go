@@ -37,7 +37,7 @@ var restoreCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(restoreCmd)
 	restoreCmd.Flags().StringP("backup-dir", "d", "./backup", "Directory to restore from")
-	restoreCmd.Flags().String("ollama-dir", utils.GetOllamaDirectory(), "Ollama directory to restore data to")
+	restoreCmd.Flags().String("ollama-dir", utils.GetUserOllamaDirectory(), "Ollama directory to restore data to")
 	restoreCmd.Flags().BoolP("overwrite", "o", false, "Overwrite existing files during restore")
 }
 
